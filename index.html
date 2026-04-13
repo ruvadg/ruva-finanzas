@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>RUVA Finanzas</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0F0F14;
+  --bg2: #1A1A24;
+  --bg3: #24243A;
+  --card: #1E1E2E;
+  --card-hover: #262640;
+  --border: #2A2A40;
+  --text: #E8E8F0;
+  --text2: #9090A8;
+  --text3: #606078;
+  --green: #00B894;
+  --green-glow: rgba(0,184,148,0.15);
+  --purple: #6C5CE7;
+  --purple-glow: rgba(108,92,231,0.15);
+  --orange: #E17055;
+  --orange-glow: rgba(225,112,85,0.15);
+  --red: #D63031;
+  --red-glow: rgba(214,48,49,0.15);
+  --teal: #00CEC9;
+  --teal-glow: rgba(0,206,201,0.15);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* === LOGIN SCREEN === */
+.login-screen {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:100vh; padding:24px;
+}
+.login-logo {
+  font-size:32px; font-weight:800; color:var(--green);
+  letter-spacing:-1px; margin-bottom:4px;
+}
+.login-sub { color:var(--text2); font-size:13px; margin-bottom:40px; }
+.login-box {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:32px; width:100%; max-width:360px;
+}
+.login-box h3 { font-size:16px; font-weight:600; margin-bottom:20px; text-align:center; }
+.pin-input {
+  width:100%; padding:14px 16px; background:var(--bg); border:1px solid var(--border);
+  border-radius:var(--radius-sm); color:var(--text); font-size:18px; text-align:center;
+  letter-spacing:12px; font-weight:600; outline:none; transition:border 0.2s;
+}
+.pin-input:focus { border-color:var(--green); }
+.pin-input::placeholder { letter-spacing:4px; color:var(--text3); font-size:14px; }
+.login-btn {
+  width:100%; padding:14px; margin-top:16px; background:var(--green);
+  border:none; border-radius:var(--radius-sm); color:#fff; font-size:15px;
+  font-weight:600; cursor:pointer; transition:all 0.2s;
+}
+.login-btn:hover { opacity:0.9; transform:translateY(-1px); }
+.login-btn:active { transform:scale(0.98); }
+.login-error { color:var(--red); font-size:12px; text-align:center; margin-top:12px; display:none; }
+
+/* === CONFIG SCREEN === */
+.config-screen {
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  min-height:100vh; padding:24px;
+}
+.config-box {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:32px; width:100%; max-width:420px;
+}
+.config-box h3 { font-size:16px; font-weight:600; margin-bottom:8px; }
+.config-box p { font-size:13px; color:var(--text2); margin-bottom:20px; line-height:1.5; }
+.config-input {
+  width:100%; padding:12px 14px; background:var(--bg); border:1px solid var(--border);
+  border-radius:var(--radius-sm); color:var(--text); font-size:13px; outline:none;
+  font-family:'Inter',sans-serif; transition:border 0.2s;
+}
+.config-input:focus { border-color:var(--green); }
+.config-btn { width:100%; padding:14px; margin-top:16px; background:var(--green);
+  border:none; border-radius:var(--radius-sm); color:#fff; font-size:15px;
+  font-weight:600; cursor:pointer; }
+
+/* === MAIN APP === */
+.app { display:none; flex-direction:column; min-height:100vh; }
+
+/* Header */
+.header {
+  padding:16px 20px 12px; background:var(--bg2);
+  border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100;
+}
+.header-top { display:flex; align-items:center; justify-content:space-between; }
+.brand { font-size:20px; font-weight:800; color:var(--green); letter-spacing:-0.5px; }
+.brand span { color:var(--text); font-weight:400; font-size:14px; margin-left:6px; }
+.logout-btn {
+  background:none; border:1px solid var(--border); border-radius:8px;
+  color:var(--text2); padding:6px 12px; font-size:11px; cursor:pointer;
+  font-family:'Inter',sans-serif; transition:all 0.2s;
+}
+.logout-btn:hover { border-color:var(--red); color:var(--red); }
+
+/* Tabs */
+.tabs {
+  display:flex; gap:4px; margin-top:14px; background:var(--bg);
+  border-radius:var(--radius-sm); padding:3px;
+}
+.tab {
+  flex:1; padding:10px 8px; text-align:center; font-size:12px; font-weight:600;
+  border-radius:8px; cursor:pointer; color:var(--text2); transition:all 0.2s;
+  border:none; background:none; font-family:'Inter',sans-serif;
+}
+.tab.active { background:var(--green); color:#fff; }
+.tab:not(.active):hover { color:var(--text); }
+
+/* Content */
+.content { flex:1; padding:16px 20px 100px; }
+
+/* Sheet selector */
+.sheet-selector {
+  display:flex; align-items:center; gap:10px; margin-bottom:20px;
+  padding:12px 16px; background:var(--card); border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+}
+.sheet-selector label { font-size:12px; color:var(--text2); font-weight:500; white-space:nowrap; }
+.sheet-select {
+  flex:1; padding:8px 12px; background:var(--bg); border:1px solid var(--border);
+  border-radius:8px; color:var(--text); font-size:14px; font-weight:600;
+  font-family:'Inter',sans-serif; outline:none; cursor:pointer;
+  -webkit-appearance:none; appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239090A8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 12px center;
+}
+
+/* === REGISTER TAB === */
+.type-toggle {
+  display:flex; gap:8px; margin-bottom:16px;
+}
+.type-btn {
+  flex:1; padding:14px; border-radius:var(--radius-sm); border:2px solid var(--border);
+  background:var(--card); color:var(--text2); font-size:14px; font-weight:600;
+  cursor:pointer; text-align:center; transition:all 0.25s;
+  font-family:'Inter',sans-serif;
+}
+.type-btn.active-income { border-color:var(--green); color:var(--green); background:var(--green-glow); }
+.type-btn.active-expense { border-color:var(--red); color:var(--red); background:var(--red-glow); }
+
+.category-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px;
+}
+.cat-btn {
+  padding:12px 8px; border-radius:var(--radius-sm); border:2px solid var(--border);
+  background:var(--card); color:var(--text2); font-size:12px; font-weight:600;
+  cursor:pointer; text-align:center; transition:all 0.25s;
+  font-family:'Inter',sans-serif;
+}
+.cat-btn .cat-icon { font-size:20px; display:block; margin-bottom:4px; }
+.cat-btn.sel-trabajo { border-color:var(--purple); color:var(--purple); background:var(--purple-glow); }
+.cat-btn.sel-hogar { border-color:var(--orange); color:var(--orange); background:var(--orange-glow); }
+.cat-btn.sel-extras { border-color:var(--red); color:var(--red); background:var(--red-glow); }
+.cat-btn.sel-academia { border-color:var(--teal); color:var(--teal); background:var(--teal-glow); }
+
+.form-card {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:20px; margin-bottom:16px;
+}
+.form-card h4 { font-size:13px; color:var(--text2); margin-bottom:14px; font-weight:500; }
+.form-row { display:flex; gap:10px; margin-bottom:12px; }
+.form-group { flex:1; display:flex; flex-direction:column; gap:4px; }
+.form-group label { font-size:11px; color:var(--text3); font-weight:500; text-transform:uppercase; letter-spacing:0.5px; }
+.form-input {
+  padding:12px 14px; background:var(--bg); border:1px solid var(--border);
+  border-radius:8px; color:var(--text); font-size:14px; outline:none;
+  font-family:'Inter',sans-serif; transition:border 0.2s;
+}
+.form-input:focus { border-color:var(--green); }
+.form-input::placeholder { color:var(--text3); }
+
+.submit-btn {
+  width:100%; padding:16px; border:none; border-radius:var(--radius-sm);
+  font-size:16px; font-weight:700; cursor:pointer; transition:all 0.2s;
+  font-family:'Inter',sans-serif; letter-spacing:0.3px;
+}
+.submit-btn.income-btn { background:var(--green); color:#fff; }
+.submit-btn.expense-btn { background:var(--red); color:#fff; }
+.submit-btn:hover { opacity:0.9; transform:translateY(-1px); }
+.submit-btn:active { transform:scale(0.98); }
+.submit-btn:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+
+/* Toast */
+.toast {
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(100px);
+  background:var(--green); color:#fff; padding:14px 24px; border-radius:var(--radius-sm);
+  font-size:14px; font-weight:600; z-index:999; transition:transform 0.3s ease;
+  box-shadow:0 8px 32px rgba(0,184,148,0.3);
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+.toast.error { background:var(--red); box-shadow:0 8px 32px rgba(214,48,49,0.3); }
+
+/* === SUMMARY TAB === */
+.summary-cards { display:flex; flex-direction:column; gap:12px; }
+.sum-card {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px 20px; display:flex; align-items:center; justify-content:space-between;
+  transition:all 0.2s;
+}
+.sum-card:hover { border-color:var(--border); background:var(--card-hover); }
+.sum-left { display:flex; align-items:center; gap:12px; }
+.sum-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.sum-label { font-size:13px; color:var(--text2); font-weight:500; }
+.sum-value { font-size:18px; font-weight:700; letter-spacing:-0.5px; }
+.sum-card.balance-card {
+  background:linear-gradient(135deg, var(--bg3), var(--card));
+  border:2px solid var(--green); margin-top:8px; padding:20px;
+}
+.sum-card.balance-card .sum-label { font-size:14px; color:var(--text); }
+.sum-card.balance-card .sum-value { font-size:24px; color:var(--green); }
+.sum-card.total-card { border-color:var(--border); }
+.sum-card.total-card .sum-value { color:var(--red); }
+
+.loading { text-align:center; padding:40px; color:var(--text3); font-size:13px; }
+.loading::after { content:""; display:inline-block; width:16px; height:16px; border:2px solid var(--green);
+  border-top-color:transparent; border-radius:50%; animation:spin 0.6s linear infinite;
+  margin-left:8px; vertical-align:middle; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* === HISTORY TAB === */
+.history-list { display:flex; flex-direction:column; gap:8px; }
+.hist-item {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:14px 16px; display:flex; align-items:center; gap:12px;
+  transition:background 0.2s;
+}
+.hist-item:hover { background:var(--card-hover); }
+.hist-dot { width:6px; height:32px; border-radius:3px; flex-shrink:0; }
+.hist-info { flex:1; min-width:0; }
+.hist-concepto { font-size:14px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hist-meta { font-size:11px; color:var(--text3); margin-top:2px; display:flex; gap:8px; }
+.hist-meta span { display:flex; align-items:center; gap:3px; }
+.hist-price { font-size:16px; font-weight:700; white-space:nowrap; }
+
+.empty-state { text-align:center; padding:60px 20px; color:var(--text3); }
+.empty-state .empty-icon { font-size:48px; margin-bottom:12px; opacity:0.3; }
+.empty-state p { font-size:13px; }
+
+/* Responsive */
+@media (min-width:480px) {
+  .content { max-width:480px; margin:0 auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-logo">RUVA</div>
+  <div class="login-sub">Finanzas Estudio</div>
+  <div class="login-box">
+    <h3>Ingresa tu PIN</h3>
+    <input type="password" class="pin-input" id="pinInput" placeholder="PIN" maxlength="10" inputmode="numeric" autocomplete="off">
+    <button class="login-btn" onclick="doLogin()">Entrar</button>
+    <div class="login-error" id="loginError">PIN incorrecto</div>
+  </div>
+</div>
+
+<!-- CONFIG (first time) -->
+<div class="config-screen" id="configScreen">
+  <div class="config-box">
+    <h3>Configura tu conexion</h3>
+    <p>Pega la URL de tu Google Apps Script desplegado. Solo necesitas hacerlo una vez.</p>
+    <input type="url" class="config-input" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+    <button class="config-btn" onclick="saveConfig()">Guardar y continuar</button>
+    <div class="login-error" id="configError" style="display:none">URL no valida o no responde</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="mainApp">
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">RUVA <span>Finanzas</span></div>
+      <button class="logout-btn" onclick="logout()">Cerrar sesion</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="register" onclick="switchTab('register')">Registrar</button>
+      <button class="tab" data-tab="summary" onclick="switchTab('summary')">Resumen</button>
+      <button class="tab" data-tab="history" onclick="switchTab('history')">Historial</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Sheet selector (shared) -->
+    <div class="sheet-selector">
+      <label>Hoja:</label>
+      <select class="sheet-select" id="sheetSelect" onchange="onSheetChange()">
+        <option>Cargando...</option>
+      </select>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="tab-register">
+      <div class="type-toggle">
+        <button class="type-btn active-income" id="btnIncome" onclick="setType('ingreso')">+ Ingreso</button>
+        <button class="type-btn" id="btnExpense" onclick="setType('gasto')">- Gasto</button>
+      </div>
+
+      <div class="category-grid" id="categoryGrid" style="display:none">
+        <button class="cat-btn" data-cat="trabajo" onclick="setCat('trabajo')">
+          <span class="cat-icon">&#9881;</span>Trabajo
+        </button>
+        <button class="cat-btn" data-cat="hogar" onclick="setCat('hogar')">
+          <span class="cat-icon">&#9750;</span>Hogar
+        </button>
+        <button class="cat-btn" data-cat="extras" onclick="setCat('extras')">
+          <span class="cat-icon">&#9733;</span>Extras
+        </button>
+        <button class="cat-btn" data-cat="academia" onclick="setCat('academia')">
+          <span class="cat-icon">&#9998;</span>Academia
+        </button>
+      </div>
+
+      <!-- Income form -->
+      <div class="form-card" id="incomeForm">
+        <h4>Nuevo Ingreso</h4>
+        <div class="form-row">
+          <div class="form-group" style="flex:0.4">
+            <label>Dia</label>
+            <input class="form-input" id="ingDia" type="number" placeholder="15" inputmode="numeric">
+          </div>
+          <div class="form-group">
+            <label>Cliente</label>
+            <input class="form-input" id="ingCliente" type="text" placeholder="Nombre del cliente">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Trabajo</label>
+            <input class="form-input" id="ingTrabajo" type="text" placeholder="Tipo de trabajo">
+          </div>
+          <div class="form-group" style="flex:0.5">
+            <label>Precio</label>
+            <input class="form-input" id="ingPrecio" type="number" placeholder="$0" inputmode="decimal">
+          </div>
+        </div>
+        <button class="submit-btn income-btn" id="submitIncome" onclick="submitRecord()">Registrar Ingreso</button>
+      </div>
+
+      <!-- Expense form -->
+      <div class="form-card" id="expenseForm" style="display:none">
+        <h4 id="expenseFormTitle">Nuevo Gasto</h4>
+        <div class="form-row">
+          <div class="form-group" style="flex:0.4">
+            <label>Dia</label>
+            <input class="form-input" id="gasDia" type="number" placeholder="15" inputmode="numeric">
+          </div>
+          <div class="form-group" style="flex:0.5">
+            <label>Precio</label>
+            <input class="form-input" id="gasPrecio" type="number" placeholder="$0" inputmode="decimal">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Concepto</label>
+            <input class="form-input" id="gasConcepto" type="text" placeholder="Descripcion del gasto">
+          </div>
+        </div>
+        <button class="submit-btn expense-btn" id="submitExpense" onclick="submitRecord()">Registrar Gasto</button>
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div id="tab-summary" style="display:none">
+      <div id="summaryContent" class="loading">Cargando resumen</div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="tab-history" style="display:none">
+      <div id="historyContent" class="loading">Cargando historial</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// === STATE ===
+let API_URL = localStorage.getItem("ruva_api") || "https://script.google.com/macros/s/AKfycby59cBzarVxIDjZo0rqjDuRgFDXXDA3yRVZ4P5zluB0OUEMKX4T0TEeVNMyYPhQf4kFYg/exec";
+let PIN_VAL = "";
+let currentType = "ingreso";
+let currentCat = "";
+let currentSheet = "";
+
+// === INIT ===
+window.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("pinInput").addEventListener("keydown", e => { if(e.key==="Enter") doLogin(); });
+  if (!API_URL) {
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("configScreen").style.display = "flex";
+  }
+});
+
+// === CONFIG ===
+async function saveConfig() {
+  const url = document.getElementById("apiUrlInput").value.trim();
+  if (!url.startsWith("https://script.google.com")) {
+    showErr("configError"); return;
+  }
+  try {
+    const r = await fetch(url + "?action=ping");
+    const j = await r.json();
+    if (j.ok) {
+      API_URL = url;
+      localStorage.setItem("ruva_api", url);
+      document.getElementById("configScreen").style.display = "none";
+      document.getElementById("loginScreen").style.display = "flex";
+    } else { showErr("configError"); }
+  } catch(e) {
+    // Apps Script redirects, try anyway
+    API_URL = url;
+    localStorage.setItem("ruva_api", url);
+    document.getElementById("configScreen").style.display = "none";
+    document.getElementById("loginScreen").style.display = "flex";
+  }
+}
+
+// === LOGIN ===
+async function doLogin() {
+  PIN_VAL = document.getElementById("pinInput").value.trim();
+  if (!PIN_VAL) return;
+  try {
+    const r = await fetch(API_URL + "?action=getSheets&pin=" + encodeURIComponent(PIN_VAL));
+    const j = await r.json();
+    if (j.error) { showErr("loginError"); return; }
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("mainApp").style.display = "flex";
+    populateSheets(j.sheets);
+  } catch(e) {
+    showErr("loginError");
+  }
+}
+function showErr(id) {
+  const el = document.getElementById(id);
+  el.style.display = "block";
+  setTimeout(() => el.style.display = "none", 3000);
+}
+function logout() {
+  PIN_VAL = "";
+  document.getElementById("pinInput").value = "";
+  document.getElementById("mainApp").style.display = "none";
+  document.getElementById("loginScreen").style.display = "flex";
+}
+
+// === SHEETS ===
+function populateSheets(sheets) {
+  const sel = document.getElementById("sheetSelect");
+  sel.innerHTML = "";
+  // Detect current month
+  const now = new Date();
+  const monthNames = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  const currentMonthName = monthNames[now.getMonth()] + " " + now.getFullYear();
+  sheets.forEach(s => {
+    const opt = document.createElement("option");
+    opt.value = s; opt.textContent = s;
+    if (s === currentMonthName) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  currentSheet = sel.value;
+}
+function onSheetChange() {
+  currentSheet = document.getElementById("sheetSelect").value;
+  const activeTab = document.querySelector(".tab.active").dataset.tab;
+  if (activeTab === "summary") loadSummary();
+  if (activeTab === "history") loadHistory();
+}
+
+// === TABS ===
+function switchTab(tab) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelector(`.tab[data-tab="${tab}"]`).classList.add("active");
+  document.getElementById("tab-register").style.display = tab==="register"?"block":"none";
+  document.getElementById("tab-summary").style.display = tab==="summary"?"block":"none";
+  document.getElementById("tab-history").style.display = tab==="history"?"block":"none";
+  if (tab === "summary") loadSummary();
+  if (tab === "history") loadHistory();
+}
+
+// === TYPE & CATEGORY ===
+function setType(type) {
+  currentType = type;
+  currentCat = "";
+  document.getElementById("btnIncome").className = "type-btn" + (type==="ingreso"?" active-income":"");
+  document.getElementById("btnExpense").className = "type-btn" + (type==="gasto"?" active-expense":"");
+  document.getElementById("categoryGrid").style.display = type==="gasto"?"grid":"none";
+  document.getElementById("incomeForm").style.display = type==="ingreso"?"block":"none";
+  document.getElementById("expenseForm").style.display = type==="gasto"?"block":"none";
+  document.querySelectorAll(".cat-btn").forEach(b => b.className = "cat-btn");
+  if (type==="gasto") {
+    setCat("trabajo"); // default
+  }
+}
+function setCat(cat) {
+  currentCat = cat;
+  document.querySelectorAll(".cat-btn").forEach(b => {
+    b.className = "cat-btn" + (b.dataset.cat===cat ? " sel-"+cat : "");
+  });
+  const titles = { trabajo:"Gasto de Trabajo", hogar:"Gasto del Hogar", extras:"Gasto Extra", academia:"Gasto Academia" };
+  document.getElementById("expenseFormTitle").textContent = titles[cat] || "Nuevo Gasto";
+}
+
+// === SUBMIT ===
+async function submitRecord() {
+  const sheet = currentSheet;
+  let body = { pin:PIN_VAL, action:"addRecord", sheet, type:currentType };
+
+  if (currentType === "ingreso") {
+    body.dia = document.getElementById("ingDia").value;
+    body.cliente = document.getElementById("ingCliente").value;
+    body.trabajo = document.getElementById("ingTrabajo").value;
+    body.precio = document.getElementById("ingPrecio").value;
+    if (!body.precio) { toast("Ingresa un precio", true); return; }
+  } else {
+    body.category = currentCat;
+    body.dia = document.getElementById("gasDia").value;
+    body.precio = document.getElementById("gasPrecio").value;
+    body.concepto = document.getElementById("gasConcepto").value;
+    if (!body.precio) { toast("Ingresa un precio", true); return; }
+    if (!body.concepto) { toast("Ingresa un concepto", true); return; }
+  }
+
+  // Disable buttons
+  const btns = document.querySelectorAll(".submit-btn");
+  btns.forEach(b => b.disabled = true);
+
+  try {
+    const params = new URLSearchParams(body);
+    const r = await fetch(API_URL + "?" + params.toString());
+    const txt = await r.text();
+    let j;
+    try { j = JSON.parse(txt); } catch(_) { j = {error:"Respuesta inesperada: " + txt.substring(0,100)}; }
+    if (j.ok) {
+      toast("Registrado en fila " + j.row);
+      // Clear form
+      if (currentType === "ingreso") {
+        document.getElementById("ingDia").value = "";
+        document.getElementById("ingCliente").value = "";
+        document.getElementById("ingTrabajo").value = "";
+        document.getElementById("ingPrecio").value = "";
+      } else {
+        document.getElementById("gasDia").value = "";
+        document.getElementById("gasPrecio").value = "";
+        document.getElementById("gasConcepto").value = "";
+      }
+    } else {
+      toast(j.error || "Error al guardar", true);
+    }
+  } catch(e) {
+    toast("Error de conexion", true);
+  }
+  btns.forEach(b => b.disabled = false);
+}
+
+// === SUMMARY ===
+async function loadSummary() {
+  const el = document.getElementById("summaryContent");
+  el.innerHTML = '<div class="loading">Cargando resumen</div>';
+  try {
+    const r = await fetch(API_URL + "?action=getSummary&pin=" + encodeURIComponent(PIN_VAL) + "&sheet=" + encodeURIComponent(currentSheet));
+    const j = await r.json();
+    if (j.error) { el.innerHTML = '<div class="empty-state"><p>'+j.error+'</p></div>'; return; }
+    const s = j.summary;
+    const fmt = n => "$" + Math.round(n).toLocaleString("es-MX");
+    el.innerHTML = `
+      <div class="summary-cards">
+        <div class="sum-card">
+          <div class="sum-left"><div class="sum-dot" style="background:var(--green)"></div><div class="sum-label">Ingresos</div></div>
+          <div class="sum-value" style="color:var(--green)">${fmt(s.ingresos)}</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-left"><div class="sum-dot" style="background:var(--purple)"></div><div class="sum-label">Gastos Trabajo</div></div>
+          <div class="sum-value" style="color:var(--purple)">${fmt(s.gastos_trabajo)}</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-left"><div class="sum-dot" style="background:var(--orange)"></div><div class="sum-label">Gastos Hogar</div></div>
+          <div class="sum-value" style="color:var(--orange)">${fmt(s.gastos_hogar)}</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-left"><div class="sum-dot" style="background:var(--red)"></div><div class="sum-label">Gastos Extras</div></div>
+          <div class="sum-value" style="color:var(--red)">${fmt(s.gastos_extras)}</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-left"><div class="sum-dot" style="background:var(--teal)"></div><div class="sum-label">Gastos Academia</div></div>
+          <div class="sum-value" style="color:var(--teal)">${fmt(s.gastos_academia)}</div>
+        </div>
+        <div class="sum-card total-card">
+          <div class="sum-left"><div class="sum-dot" style="background:var(--red)"></div><div class="sum-label">Total Gastos</div></div>
+          <div class="sum-value">${fmt(s.total_gastos)}</div>
+        </div>
+        <div class="sum-card balance-card">
+          <div class="sum-left"><div class="sum-dot" style="background:var(--green)"></div><div class="sum-label">Balance Neto</div></div>
+          <div class="sum-value">${fmt(s.balance)}</div>
+        </div>
+      </div>
+    `;
+  } catch(e) {
+    el.innerHTML = '<div class="empty-state"><p>Error de conexion</p></div>';
+  }
+}
+
+// === HISTORY ===
+async function loadHistory() {
+  const el = document.getElementById("historyContent");
+  el.innerHTML = '<div class="loading">Cargando historial</div>';
+  try {
+    const r = await fetch(API_URL + "?action=getHistory&pin=" + encodeURIComponent(PIN_VAL) + "&sheet=" + encodeURIComponent(currentSheet) + "&limit=30");
+    const j = await r.json();
+    if (j.error) { el.innerHTML = '<div class="empty-state"><p>'+j.error+'</p></div>'; return; }
+    if (!j.history || j.history.length === 0) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-icon">&#128203;</div><p>No hay registros en esta hoja</p></div>';
+      return;
+    }
+    const fmt = n => "$" + Math.round(n).toLocaleString("es-MX");
+    el.innerHTML = '<div class="history-list">' + j.history.map(h => `
+      <div class="hist-item">
+        <div class="hist-dot" style="background:${h.color}"></div>
+        <div class="hist-info">
+          <div class="hist-concepto">${h.concepto || "Sin concepto"}</div>
+          <div class="hist-meta">
+            <span>${h.category}</span>
+            ${h.dia ? "<span>Dia "+h.dia+"</span>" : ""}
+          </div>
+        </div>
+        <div class="hist-price" style="color:${h.type==='ingreso'?'var(--green)':'var(--text)'}">${h.type==='ingreso'?'+':'â'}${fmt(h.precio)}</div>
+      </div>
+    `).join("") + '</div>';
+  } catch(e) {
+    el.innerHTML = '<div class="empty-state"><p>Error de conexion</p></div>';
+  }
+}
+
+// === TOAST ===
+function toast(msg, isError) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "toast" + (isError?" error":"");
+  setTimeout(() => el.classList.add("show"), 10);
+  setTimeout(() => el.classList.remove("show"), 3000);
+}
+</script>
+</body>
+</html>
